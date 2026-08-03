@@ -1,0 +1,370 @@
+{
+  "manifest_version": 1,
+  "repository": {
+    "name": "kitchenSink",
+    "purpose": "Cisco Webex Android SDK sample (\"Kitchen Sink\") demo app that exercises Webex SDK APIs — auth, calling, messaging, search, webhooks, and push — as copy-paste reference code.",
+    "category": "cat2-legacy",
+    "primary_languages": ["kotlin"]
+  },
+  "topology": "Single-repo",
+  "commands": {
+    "install": { "command": "./gradlew :app:dependencies", "source_file": "app/build.gradle", "role": "install" },
+    "build": { "command": "./gradlew :app:assembleFullDebug", "source_file": "app/build.gradle", "role": "build" },
+    "package": { "command": "./gradlew :app:assembleFullRelease", "source_file": "app/build.gradle", "role": "package" },
+    "unit-test": { "command": "./gradlew :app:testFullDebugUnitTest", "source_file": "app/build.gradle", "role": "unit-test" },
+    "instrumented-test": { "command": "./gradlew :app:connectedFullDebugAndroidTest", "source_file": "app/build.gradle", "role": "e2e" },
+    "clean": { "command": "./gradlew clean", "source_file": "build.gradle", "role": "other" }
+  },
+  "toolchain": [
+    { "name": "jdk", "version": "17", "origin": "repo-config", "source_file": "buildSrc/src/main/java/com/ciscowebex/androidsdk/build/Dependencies.kt" },
+    { "name": "kotlin", "version": "2.1.20", "origin": "repo-config", "source_file": "buildSrc/src/main/java/com/ciscowebex/androidsdk/build/Dependencies.kt" },
+    { "name": "gradle", "version": "8.9", "origin": "repo-config", "source_file": "gradle/wrapper/gradle-wrapper.properties" },
+    { "name": "android-gradle-plugin", "version": "8.7.3", "origin": "repo-config", "source_file": "build.gradle" },
+    { "name": "android-compile-sdk", "version": "34", "origin": "repo-config", "source_file": "buildSrc/src/main/java/com/ciscowebex/androidsdk/build/Dependencies.kt" },
+    { "name": "android-ndk", "version": "27.2.12479018", "origin": "repo-config", "source_file": "buildSrc/src/main/java/com/ciscowebex/androidsdk/build/Dependencies.kt" }
+  ],
+  "registries": [
+    {
+      "name": "webex-artifactory",
+      "type": "maven",
+      "host": "devhub.cisco.com",
+      "settings_file": "build.gradle",
+      "auth_env": ["ARTIFACTORY_USER", "ARTIFACTORY_TOKEN"],
+      "egress_required": true,
+      "origin": "repo-config",
+      "source_file": "build.gradle"
+    },
+    {
+      "name": "maven-central",
+      "type": "maven",
+      "host": "repo.maven.apache.org",
+      "settings_file": "build.gradle",
+      "auth_env": ["NONE_PUBLIC_REGISTRY"],
+      "egress_required": true,
+      "origin": "repo-config",
+      "source_file": "build.gradle"
+    }
+  ],
+  "artifacts": [
+    {
+      "name": "Cisco Webex Android SDK (full)",
+      "type": "maven-dependency",
+      "coordinates": "com.ciscowebex:webexsdk",
+      "version": "3.16.3",
+      "registry": "webex-artifactory",
+      "source_file": "app/build.gradle"
+    },
+    {
+      "name": "Cisco Webex Android SDK (meeting)",
+      "type": "maven-dependency",
+      "coordinates": "com.ciscowebex:webexsdk-meeting",
+      "version": "3.16.3",
+      "registry": "webex-artifactory",
+      "source_file": "app/build.gradle"
+    },
+    {
+      "name": "Cisco Webex Android SDK (wxc)",
+      "type": "maven-dependency",
+      "coordinates": "com.ciscowebex:webexsdk-wxc",
+      "version": "3.16.3",
+      "registry": "webex-artifactory",
+      "source_file": "app/build.gradle"
+    },
+    {
+      "name": "Cisco Webex Android SDK (message)",
+      "type": "maven-dependency",
+      "coordinates": "com.ciscowebex:webexsdk-message",
+      "version": "3.16.3",
+      "registry": "webex-artifactory",
+      "source_file": "app/build.gradle"
+    }
+  ],
+  "tests": {
+    "unit": { "command_ref": "unit-test", "dir": "app/src/test", "framework": "JUnit 4" },
+    "e2e": { "command_ref": "instrumented-test", "dir": "app/src/androidTest", "framework": "AndroidX Test / Espresso", "external_deps": ["android-device-or-emulator"] }
+  },
+  "quality_gates": {
+    "code_coverage": {
+      "origin": "unknown"
+    }
+  },
+  "coverage_status_definitions": {
+    "specced": ">=80% public surface specced, drift <5% — spec is authoritative",
+    "partial": "40-80% specced — spec is a hint, cross-check code",
+    "untracked": "<40% specced — code is the source of truth"
+  },
+  "modules": [
+    {
+      "path": "app/src/main/java/com/ciscowebex/androidsdk/kitchensink/",
+      "coverage_status": "Partial",
+      "coverage_evidence": "Draft assess-only spec generated from code for the application core (KitchenSinkApp, WebexRepository, WebexViewModel, Koin wiring). Public surface = consumed Webex SDK, not an exposed API. Pending coverage assessment (host-owned).",
+      "canonical_spec": "app/src/main/java/com/ciscowebex/androidsdk/kitchensink/ai-docs/kitchensink-core-spec.md",
+      "contracts": {
+        "provides": ["KitchenSinkApp.loadKoinModules(type)", "WebexRepository (SDK integration hub, WebexUCLoginDelegate + WebexAuthDelegate)", "WebexViewModel (SDK operations for the UI)"],
+        "requires": ["Cisco Webex Android SDK (com.ciscowebex:webexsdk 3.16.3)", "Koin DI", "Firebase (Crashlytics/Analytics/Messaging)"]
+      },
+      "last_assessed": "2026-08-03",
+      "section_profile": {
+        "has_ui": false,
+        "crosses_service_boundaries": true,
+        "enforces_domain_rules": false,
+        "is_concurrent_async": true,
+        "owns_persistence": false,
+        "returns_caller_errors": true,
+        "has_design_tradeoff": true,
+        "stateful_transitions": false,
+        "exposes_wire_protocol": false,
+        "ui_multi_screen": false,
+        "large_data_model": false,
+        "has_tiers": false,
+        "module_specific_conventions": true,
+        "published_package": false,
+        "embedded_in_host": false,
+        "holds_client_state": true,
+        "has_submodules": true,
+        "resolved_by": "claude-cli (assess-only; config-fallback + code evidence)",
+        "resolved_at": "2026-08-03T00:00:00Z"
+      }
+    },
+    {
+      "path": "app/src/main/java/com/ciscowebex/androidsdk/kitchensink/auth/",
+      "coverage_status": "Partial",
+      "coverage_evidence": "Draft assess-only spec generated from code for the auth/login package (OAuth WebView, JWT, Access Token, UC/CUCM login). Pending coverage assessment (host-owned).",
+      "canonical_spec": "app/src/main/java/com/ciscowebex/androidsdk/kitchensink/auth/ai-docs/auth-spec.md",
+      "contracts": {
+        "provides": ["LoginActivity (login-type router)", "LoginViewModel/LoginRepository (authorize via SDK authenticators)"],
+        "requires": ["Webex authenticators (OAuthWebViewAuthenticator, JWTAuthenticator, TokenAuthenticator)", "SharedPrefUtils (login-type + email prefs)", "RxJava2"]
+      },
+      "last_assessed": "2026-08-03",
+      "section_profile": {
+        "has_ui": true,
+        "crosses_service_boundaries": true,
+        "enforces_domain_rules": false,
+        "is_concurrent_async": true,
+        "owns_persistence": false,
+        "returns_caller_errors": true,
+        "has_design_tradeoff": null,
+        "stateful_transitions": true,
+        "exposes_wire_protocol": false,
+        "ui_multi_screen": true,
+        "large_data_model": false,
+        "has_tiers": false,
+        "module_specific_conventions": false,
+        "published_package": false,
+        "embedded_in_host": false,
+        "holds_client_state": true,
+        "has_submodules": false,
+        "resolved_by": "claude-cli (assess-only; config-fallback + code evidence)",
+        "resolved_at": "2026-08-03T00:00:00Z"
+      }
+    },
+    {
+      "path": "app/src/main/java/com/ciscowebex/androidsdk/kitchensink/calling/",
+      "coverage_status": "Untracked",
+      "coverage_evidence": "Draft assess-only spec generated from code for the calling package (CallActivity, DialerActivity, closed captions, CUCM call, lock-screen). Large surface, code is source of truth; pending coverage assessment (host-owned).",
+      "canonical_spec": "app/src/main/java/com/ciscowebex/androidsdk/kitchensink/calling/ai-docs/calling-spec.md",
+      "contracts": {
+        "provides": ["CallViewModel", "ClosedCaptionsViewModel/ClosedCaptionsRepository", "call UI activities"],
+        "requires": ["Webex phone/Call SDK surface", "CallObjectStorage (in-memory live call cache)", "RingerManager", "foreground services for calls"]
+      },
+      "last_assessed": "2026-08-03",
+      "section_profile": {
+        "has_ui": true,
+        "crosses_service_boundaries": true,
+        "enforces_domain_rules": false,
+        "is_concurrent_async": true,
+        "owns_persistence": false,
+        "returns_caller_errors": true,
+        "has_design_tradeoff": null,
+        "stateful_transitions": true,
+        "exposes_wire_protocol": false,
+        "ui_multi_screen": true,
+        "large_data_model": false,
+        "has_tiers": false,
+        "module_specific_conventions": null,
+        "published_package": false,
+        "embedded_in_host": false,
+        "holds_client_state": true,
+        "has_submodules": false,
+        "resolved_by": "claude-cli (assess-only; config-fallback + code evidence)",
+        "resolved_at": "2026-08-03T00:00:00Z"
+      }
+    },
+    {
+      "path": "app/src/main/java/com/ciscowebex/androidsdk/kitchensink/messaging/",
+      "coverage_status": "Untracked",
+      "coverage_evidence": "Draft assess-only spec generated from code for the messaging package (teams, spaces, memberships, message composer, search). Large surface, code is source of truth; pending coverage assessment (host-owned).",
+      "canonical_spec": "app/src/main/java/com/ciscowebex/androidsdk/kitchensink/messaging/ai-docs/messaging-spec.md",
+      "contracts": {
+        "provides": ["Spaces/Teams/Membership/MessageComposer ViewModels + Repositories", "messaging UI activities"],
+        "requires": ["Webex spaces/teams/messages/memberships SDK clients", "RxJava2", "MessagingRepository base"]
+      },
+      "last_assessed": "2026-08-03",
+      "section_profile": {
+        "has_ui": true,
+        "crosses_service_boundaries": true,
+        "enforces_domain_rules": false,
+        "is_concurrent_async": true,
+        "owns_persistence": false,
+        "returns_caller_errors": true,
+        "has_design_tradeoff": null,
+        "stateful_transitions": false,
+        "exposes_wire_protocol": false,
+        "ui_multi_screen": true,
+        "large_data_model": false,
+        "has_tiers": false,
+        "module_specific_conventions": null,
+        "published_package": false,
+        "embedded_in_host": false,
+        "holds_client_state": true,
+        "has_submodules": false,
+        "resolved_by": "claude-cli (assess-only; config-fallback + code evidence)",
+        "resolved_at": "2026-08-03T00:00:00Z"
+      }
+    },
+    {
+      "path": "app/src/main/java/com/ciscowebex/androidsdk/kitchensink/person/",
+      "coverage_status": "Untracked",
+      "coverage_evidence": "No canonical spec yet (assess-only). PersonViewModel/PersonRepository wrap the Webex people SDK; code is source of truth.",
+      "last_assessed": "2026-08-03",
+      "section_profile": {
+        "has_submodules": false,
+        "resolved_by": "module_tree.py (computed M-17; path-prefix tree)",
+        "resolved_at": "2026-08-03T00:00:00Z"
+      }
+    },
+    {
+      "path": "app/src/main/java/com/ciscowebex/androidsdk/kitchensink/search/",
+      "coverage_status": "Untracked",
+      "coverage_evidence": "No canonical spec yet (assess-only). SearchViewModel/SearchRepository wrap Webex people/space search; code is source of truth.",
+      "last_assessed": "2026-08-03",
+      "section_profile": {
+        "has_submodules": false,
+        "resolved_by": "module_tree.py (computed M-17; path-prefix tree)",
+        "resolved_at": "2026-08-03T00:00:00Z"
+      }
+    },
+    {
+      "path": "app/src/main/java/com/ciscowebex/androidsdk/kitchensink/webhooks/",
+      "coverage_status": "Untracked",
+      "coverage_evidence": "No canonical spec yet (assess-only). WebhooksViewModel/WebhooksRepository wrap the Webex webhooks SDK; code is source of truth.",
+      "last_assessed": "2026-08-03",
+      "section_profile": {
+        "has_submodules": false,
+        "resolved_by": "module_tree.py (computed M-17; path-prefix tree)",
+        "resolved_at": "2026-08-03T00:00:00Z"
+      }
+    },
+    {
+      "path": "app/src/main/java/com/ciscowebex/androidsdk/kitchensink/firebase/",
+      "coverage_status": "Untracked",
+      "coverage_evidence": "No canonical spec yet (assess-only). KitchenSinkFCMService handles FCM push, Webex processPushNotification, and CUCM PushREST; code is source of truth.",
+      "last_assessed": "2026-08-03",
+      "section_profile": {
+        "has_submodules": false,
+        "resolved_by": "module_tree.py (computed M-17; path-prefix tree)",
+        "resolved_at": "2026-08-03T00:00:00Z"
+      }
+    },
+    {
+      "path": "app/src/main/java/com/ciscowebex/androidsdk/kitchensink/cucm/",
+      "coverage_status": "Untracked",
+      "coverage_evidence": "No canonical spec yet (assess-only). UCLoginActivity drives Unified CM (CUCM) login/SSO; code is source of truth.",
+      "last_assessed": "2026-08-03",
+      "section_profile": {
+        "has_submodules": false,
+        "resolved_by": "module_tree.py (computed M-17; path-prefix tree)",
+        "resolved_at": "2026-08-03T00:00:00Z"
+      }
+    },
+    {
+      "path": "app/src/main/java/com/ciscowebex/androidsdk/kitchensink/setup/",
+      "coverage_status": "Untracked",
+      "coverage_evidence": "No canonical spec yet (assess-only). SetupActivity/SetupCameraActivity configure call/media defaults; code is source of truth.",
+      "last_assessed": "2026-08-03",
+      "section_profile": {
+        "has_submodules": false,
+        "resolved_by": "module_tree.py (computed M-17; path-prefix tree)",
+        "resolved_at": "2026-08-03T00:00:00Z"
+      }
+    },
+    {
+      "path": "app/src/main/java/com/ciscowebex/androidsdk/kitchensink/utils/",
+      "coverage_status": "Untracked",
+      "coverage_evidence": "No canonical spec yet (assess-only). Shared helpers (SharedPrefUtils, CallObjectStorage, Constants, permission helpers); code is source of truth.",
+      "last_assessed": "2026-08-03",
+      "section_profile": {
+        "has_submodules": false,
+        "resolved_by": "module_tree.py (computed M-17; path-prefix tree)",
+        "resolved_at": "2026-08-03T00:00:00Z"
+      }
+    }
+  ],
+  "spec_policy": {
+    "delta_grammar": {
+      "added": "## ADDED Requirements",
+      "modified": "## MODIFIED Requirements",
+      "removed": "## REMOVED Requirements"
+    },
+    "require_what_and_why": true,
+    "require_provenance": true,
+    "protected_specs": [],
+    "required_sections_by_change_class": {
+      "core_always": ["Intent (WHAT)", "Rationale (WHY)", "Scope/Out-of-scope", "Acceptance criteria", "Contracts delta"],
+      "security_or_contract_or_perf_critical": ["Data", "Error Matrix", "Resilience", "Observability", "Operations"]
+    }
+  },
+  "validation": {
+    "generator_runtime": "claude-cli",
+    "generator_model": "us.anthropic.claude-opus-4-8",
+    "generator_runtime_source": "invocation-input",
+    "minimum_independence": "different-runtime",
+    "blocking_severities": ["Blocking"],
+    "generator_run_id": "eae5686a-b178-4eb9-a8a9-5e0986889d38",
+    "head_ref": "HEAD"
+  },
+  "layout": {
+    "sdd_root": ".sdd",
+    "docs_root": "ai-docs",
+    "agent_entry_path": "AGENTS.md",
+    "standing_docs_root": "ai-docs",
+    "spec_index_path": "ai-docs/SPEC_INDEX.md",
+    "module_docs_strategy": "source-local",
+    "module_docs_folder_name": "ai-docs",
+    "template_roots": {
+      "canonical": ".sdd/templates",
+      "extensions": [".sdd/templates/extensions"]
+    },
+    "repo_skills_root": ".sdd/skills",
+    "contracts_strategy": "root-index-module-detail"
+  },
+  "coverage_ratchet": {
+    "enabled": true,
+    "waivers": []
+  },
+  "substrate": {
+    "source": "none detected (standalone sample app)",
+    "consumed": ["Gradle build config (build.gradle, buildSrc)", "README.md", "AndroidManifest.xml"],
+    "compliance_tier": "legacy"
+  },
+  "section_profiles": {
+    "repo": {
+      "owns_datastore": false,
+      "holds_client_state": true,
+      "components_interact": true,
+      "domain_data_across_components": false,
+      "caches_data": true,
+      "observability_convention": true,
+      "deploys_to_infra": false,
+      "shared_base_libs": false,
+      "is_monorepo": false,
+      "multi_platform": false,
+      "published_package": false,
+      "embedded_in_host": false,
+      "cross_repo_deps_material": true,
+      "security_arch_warranted": true
+    },
+    "resolved_by": "claude-cli (assess-only bootstrap; config-fallback + code evidence)",
+    "resolved_at": "2026-08-03T00:00:00Z"
+  }
+}
