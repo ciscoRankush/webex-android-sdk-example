@@ -1,0 +1,170 @@
+{
+  "manifest_version": 1,
+  "repository": {
+    "name": "kitchenSink",
+    "purpose": "Kitchen Sink sample Android application demonstrating the Cisco Webex Android SDK across authentication, calling, messaging, calendar meetings, webhooks, and related feature areas.",
+    "category": "cat1-legacy",
+    "primary_languages": ["kotlin"]
+  },
+  "topology": "Single-repo",
+  "commands": {
+    "build": { "command": "./gradlew assembleFullDebug", "source_file": "app/build.gradle", "role": "build" },
+    "unit-test": { "command": "./gradlew testFullDebugUnitTest", "source_file": "app/build.gradle", "role": "unit-test" },
+    "instrumented-test": { "command": "./gradlew connectedFullDebugAndroidTest", "source_file": "app/build.gradle", "role": "e2e" },
+    "lint": { "command": "./gradlew lint", "source_file": "app/build.gradle", "role": "lint" },
+    "clean": { "command": "./gradlew clean", "source_file": "build.gradle", "role": "other" }
+  },
+  "toolchain": [
+    { "name": "jdk", "version": "17", "origin": "repo-config", "source_file": "buildSrc/src/main/java/com/ciscowebex/androidsdk/build/Versions.kt" },
+    { "name": "kotlin", "version": "2.1.20", "origin": "repo-config", "source_file": "buildSrc/src/main/java/com/ciscowebex/androidsdk/build/Versions.kt" },
+    { "name": "android-gradle-plugin", "version": "8.7.3", "origin": "repo-config", "source_file": "build.gradle" },
+    { "name": "android-compile-sdk", "version": "34", "origin": "repo-config", "source_file": "buildSrc/src/main/java/com/ciscowebex/androidsdk/build/Versions.kt" },
+    { "name": "android-ndk", "version": "27.2.12479018", "origin": "repo-config", "source_file": "buildSrc/src/main/java/com/ciscowebex/androidsdk/build/Versions.kt" }
+  ],
+  "registries": [
+    {
+      "name": "cisco-webexsdk",
+      "type": "maven",
+      "host": "devhub.cisco.com/artifactory/webexsdk",
+      "settings_file": "build.gradle",
+      "egress_required": true,
+      "origin": "repo-config",
+      "source_file": "build.gradle"
+    }
+  ],
+  "artifacts": [
+    {
+      "name": "Webex Android SDK (full flavor)",
+      "type": "maven-dependency",
+      "coordinates": "com.ciscowebex:webexsdk",
+      "version": "3.16.3",
+      "registry": "cisco-webexsdk",
+      "source_file": "app/build.gradle"
+    }
+  ],
+  "tests": {
+    "unit": { "command_ref": "unit-test", "dir": "app/src/test", "framework": "JUnit 4" },
+    "e2e": { "command_ref": "instrumented-test", "dir": "app/src/androidTest", "framework": "AndroidJUnit4 / Espresso", "external_deps": ["Android device or emulator (API 28+)"] }
+  },
+  "quality_gates": {
+    "code_coverage": {
+      "origin": "unknown"
+    }
+  },
+  "coverage_status_definitions": {
+    "specced": ">=80% public surface specced, drift <5% — spec is authoritative",
+    "partial": "40-80% specced — spec is a hint, cross-check code",
+    "untracked": "<40% specced — code is the source of truth"
+  },
+  "modules": [
+    {
+      "path": "app",
+      "coverage_status": "Partial",
+      "coverage_evidence": "Draft canonical spec generated from source in assess-only mode: application bootstrap (KitchenSinkApp), SDK facade (WebexRepository), Koin wiring (WebexModule and per-feature modules), and the activity/login surfaces are documented from code. Behavior is not yet human-verified and coverage has not been measured, so code remains source of truth pending a rigorous pass.",
+      "canonical_spec": "app/docs/index.md",
+      "contracts": {
+        "provides": [
+          "Android application entry (LoginActivity launcher) demonstrating OAuth/JWT/AccessToken sign-in",
+          "In-app feature surfaces: calling, messaging, spaces/teams, search, webhooks, calendar meetings, CUCM login, closed captions",
+          "Foreground/notification services: CallManagementService, KitchenSinkForegroundService, KitchenSinkFCMService, CallRejectService"
+        ],
+        "requires": [
+          "Cisco Webex Android SDK (com.ciscowebex:webexsdk 3.16.3) for all Webex behavior",
+          "Firebase (Crashlytics, Messaging/FCM, Analytics) via google-services",
+          "OAuth client credentials from local.properties (CLIENT_ID/SECRET/REDIRECT_URI/WEBHOOK_URL) and SCOPE from gradle.properties"
+        ]
+      },
+      "last_assessed": "2026-08-07",
+      "section_profile": {
+        "has_ui": true,
+        "crosses_service_boundaries": true,
+        "enforces_domain_rules": false,
+        "is_concurrent_async": true,
+        "owns_persistence": false,
+        "returns_caller_errors": true,
+        "has_design_tradeoff": null,
+        "stateful_transitions": true,
+        "exposes_wire_protocol": false,
+        "ui_multi_screen": true,
+        "large_data_model": false,
+        "has_tiers": false,
+        "module_specific_conventions": null,
+        "published_package": false,
+        "embedded_in_host": false,
+        "holds_client_state": true,
+        "has_submodules": false,
+        "resolved_by": "claude-cli/us.anthropic.claude-opus-4-8 (invocation-input; assess-only bootstrap, config-fallback for unresolved confirmations, not human-verified)",
+        "resolved_at": "2026-08-07T00:00:00Z"
+      }
+    }
+  ],
+  "spec_policy": {
+    "delta_grammar": {
+      "added": "## ADDED Requirements",
+      "modified": "## MODIFIED Requirements",
+      "removed": "## REMOVED Requirements"
+    },
+    "require_what_and_why": true,
+    "require_provenance": true,
+    "required_sections_by_change_class": {
+      "core_always": ["Intent (WHAT)", "Rationale (WHY)", "Scope/Out-of-scope", "Acceptance criteria", "Contracts delta"],
+      "security_or_contract_or_perf_critical": ["Data", "Error Matrix", "Resilience", "Observability", "Operations"]
+    }
+  },
+  "validation": {
+    "generator_runtime": "claude-cli",
+    "generator_model": "us.anthropic.claude-opus-4-8",
+    "generator_run_id": "3c515af5-7f2d-4169-a65d-d770d9918120",
+    "generator_runtime_source": "invocation-input",
+    "minimum_independence": "different-runtime",
+    "blocking_severities": ["Blocking"]
+  },
+  "layout": {
+    "sdd_root": ".sdd",
+    "docs_root": "docs",
+    "agent_entry_path": "AGENTS.md",
+    "standing_docs_root": "docs",
+    "spec_index_path": "docs/specs/index.md",
+    "module_docs_strategy": "source-local",
+    "module_docs_folder_name": "docs",
+    "template_profile": "repo-standards",
+    "template_roots": {
+      "canonical": ".sdd/templates",
+      "extensions": [".sdd/templates/extensions"]
+    },
+    "contracts_strategy": "root-index-module-detail"
+  },
+  "tooling": {
+    "sdlc_skills": {
+      "install_mode": "copy",
+      "installed_at": "2026-08-07T00:00:00Z",
+      "plugins": ["repo-annotation@1.0.2+workflow.1"]
+    }
+  },
+  "substrate": {
+    "source": "WebexTools/repo-standards",
+    "consumed": [],
+    "compliance_tier": "legacy"
+  },
+  "section_profiles": {
+    "repo": {
+      "owns_datastore": false,
+      "holds_client_state": true,
+      "components_interact": true,
+      "domain_data_across_components": false,
+      "caches_data": false,
+      "observability_convention": true,
+      "deploys_to_infra": false,
+      "shared_base_libs": false,
+      "is_monorepo": false,
+      "multi_platform": false,
+      "published_package": false,
+      "embedded_in_host": false,
+      "cross_repo_deps_material": true,
+      "security_arch_warranted": true,
+      "exposes_commands_or_artifacts": false
+    },
+    "resolved_by": "claude-cli/us.anthropic.claude-opus-4-8 (invocation-input; assess-only bootstrap, config-fallback for unresolved confirmations, not human-verified)",
+    "resolved_at": "2026-08-07T00:00:00Z"
+  }
+}
